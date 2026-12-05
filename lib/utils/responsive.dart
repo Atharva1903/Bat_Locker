@@ -26,4 +26,19 @@ extension ResponsiveExtension on BuildContext {
   bool get isMobile => screenWidth < 600;
   bool get isTablet => screenWidth >= 600 && screenWidth < 1024;
   bool get isDesktop => screenWidth >= 1024;
+
+  // Inset padding for dialogs / forms.
+  // On mobile this keeps the original 24px horizontal gutter. On desktop it
+  // centres the dialog and caps its width so forms don't stretch across the
+  // whole window.
+  EdgeInsets dialogInset({double maxWidth = 480, double vertical = 0}) {
+    if (!isDesktop) {
+      return EdgeInsets.symmetric(horizontal: 24, vertical: vertical);
+    }
+    final double horizontal = (screenWidth - maxWidth) / 2;
+    return EdgeInsets.symmetric(
+      horizontal: horizontal < 24 ? 24 : horizontal,
+      vertical: vertical < 24 ? 24 : vertical,
+    );
+  }
 }

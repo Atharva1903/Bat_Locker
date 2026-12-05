@@ -150,7 +150,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          insetPadding: context.dialogInset(),
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF151515), // Dark gray background
@@ -370,7 +370,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: context.dialogInset(vertical: 24),
           child: SingleChildScrollView(
             child: Container(
               decoration: BoxDecoration(

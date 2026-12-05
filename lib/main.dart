@@ -1,12 +1,23 @@
+import 'dart:io' show Platform;
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'screens/auth_screen.dart';
 import 'utils/theme.dart';
 import 'utils/responsive.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // sqflite only ships native implementations for Android/iOS/macOS.
+  // On desktop (Windows/Linux) route sqflite through its FFI backend so
+  // SQLite is available and the password vault can be opened.
+  if (Platform.isWindows || Platform.isLinux) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+
   // Force google_fonts to use the locally-bundled TTF files in
   // assets/google_fonts/ instead of fetching from the internet at runtime.
   // Without this, the package silently falls back to the system default font

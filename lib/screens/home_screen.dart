@@ -324,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          insetPadding: context.dialogInset(),
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E), // Dark gray background
@@ -497,7 +497,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          insetPadding: context.dialogInset(),
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E), // Dark gray background
@@ -647,7 +647,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: context.dialogInset(vertical: 24),
           child: SingleChildScrollView(
             child: Container(
               decoration: BoxDecoration(
@@ -1159,7 +1159,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: context.dialogInset(vertical: 24),
           child: SingleChildScrollView(
             child: Container(
               decoration: BoxDecoration(
@@ -1322,7 +1322,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: context.dialogInset(vertical: 24),
           child: SingleChildScrollView(
             child: Container(
               decoration: BoxDecoration(
@@ -1472,7 +1472,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final int secId = 500 + (note?.id ?? 7) * 11;
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          insetPadding: context.dialogInset(),
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF151515),
@@ -1646,7 +1646,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          insetPadding: context.dialogInset(),
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF121212),
@@ -1805,7 +1805,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: context.dialogInset(vertical: 24),
           child: SingleChildScrollView(
             child: Container(
               decoration: BoxDecoration(
@@ -2159,7 +2159,16 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('BATLOCKER'),
         automaticallyImplyLeading: false,
       ),
-      body: bodyContent,
+      // On wide desktop windows, keep the content column centred instead of
+      // stretching cards edge-to-edge. Mobile layouts are unaffected.
+      body: context.isDesktop
+          ? Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 900),
+                child: bodyContent,
+              ),
+            )
+          : bodyContent,
       bottomNavigationBar: _buildCustomNavBar(),
       floatingActionButton: _currentIndex == 0
           ? Padding(
@@ -2268,9 +2277,19 @@ class _HomeScreenState extends State<HomeScreen> {
                             ));
                           }
                         } else {
-                          // ENABLE: verify device supports biometrics
-                          final canCheck = await _localAuth.canCheckBiometrics;
-                          final isSupported = await _localAuth.isDeviceSupported();
+                          // ENABLE: verify device supports biometrics.
+                          // On desktop (Windows Hello) or devices without an
+                          // enrolled biometric this can throw or report
+                          // unavailable — handle it gracefully.
+                          bool canCheck = false;
+                          bool isSupported = false;
+                          try {
+                            canCheck = await _localAuth.canCheckBiometrics;
+                            isSupported = await _localAuth.isDeviceSupported();
+                          } catch (_) {
+                            canCheck = false;
+                            isSupported = false;
+                          }
                           if (!canCheck || !isSupported) {
                             if (mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -2284,10 +2303,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             return;
                           }
                           // Prompt biometrics to confirm intent
-                          final ok = await _localAuth.authenticate(
-                            localizedReason: 'Confirm fingerprint to enable biometric unlock',
-                            persistAcrossBackgrounding: true,
-                          );
+                          bool ok = false;
+                          try {
+                            ok = await _localAuth.authenticate(
+                              localizedReason: 'Confirm your identity to enable biometric unlock',
+                              persistAcrossBackgrounding: true,
+                            );
+                          } catch (_) {
+                            ok = false;
+                          }
                           if (!ok) return;
                           // Store vault key bytes in secure storage
                           final vaultKey = SessionManager().vaultKey;
@@ -2600,7 +2624,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: context.dialogInset(vertical: 24),
           child: SingleChildScrollView(
             child: Container(
               decoration: BoxDecoration(
@@ -2984,7 +3008,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          insetPadding: context.dialogInset(),
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E),

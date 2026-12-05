@@ -75,7 +75,7 @@ class _PasswordEntryCardState extends State<PasswordEntryCard> {
           builder: (BuildContext dialogBuilderContext, StateSetter setDialogState) {
             return Dialog(
               backgroundColor: Colors.transparent,
-              insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              insetPadding: context.dialogInset(vertical: 24),
               child: Stack(
                 children: [
                   Container(

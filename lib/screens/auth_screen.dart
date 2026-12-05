@@ -48,9 +48,18 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _checkBiometricStatus() async {
     final flag = await secureStorage.read(key: 'biometric_enabled');
     final enabled = flag == 'true';
-    final canCheck = await _localAuth.canCheckBiometrics;
-    final isSupported = await _localAuth.isDeviceSupported();
-    final available = canCheck && isSupported;
+
+    // Biometrics may be entirely unavailable on some platforms (e.g. a
+    // desktop machine without Windows Hello configured); treat any failure
+    // here as "not available" instead of crashing the unlock screen.
+    bool available = false;
+    try {
+      final canCheck = await _localAuth.canCheckBiometrics;
+      final isSupported = await _localAuth.isDeviceSupported();
+      available = canCheck && isSupported;
+    } catch (_) {
+      available = false;
+    }
 
     if (mounted) {
       setState(() {
@@ -219,7 +228,14 @@ class _AuthScreenState extends State<AuthScreen> {
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                child: _hasMasterPassword ? _buildUnlockForm() : _buildSetupForm(),
+                // Cap the form width on desktop so the fields don't span the
+                // entire window. Mobile keeps its full-width layout.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: context.isDesktop ? 420 : double.infinity,
+                  ),
+                  child: _hasMasterPassword ? _buildUnlockForm() : _buildSetupForm(),
+                ),
               ),
             ),
           ),

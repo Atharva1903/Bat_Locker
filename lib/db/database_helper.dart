@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:cryptography/cryptography.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
 import '../models/category.dart';
 import '../models/password_entry.dart';
 import '../models/note.dart';
@@ -21,8 +23,23 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDatabase() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'batlocker.db');
+    // On Android/iOS (and macOS) sqflite provides a sandboxed databases
+    // directory. On Windows/Linux there is no such platform directory, so we
+    // place the vault in the OS application-support folder to keep the data in
+    // a stable, user-profile location instead of the working directory.
+    String path;
+    if (Platform.isWindows || Platform.isLinux) {
+      try {
+        final dir = await getApplicationSupportDirectory();
+        path = join(dir.path, 'batlocker.db');
+      } catch (_) {
+        // path_provider unavailable (e.g. plain unit tests) — fall back to
+        // the active database factory's default directory.
+        path = join(await getDatabasesPath(), 'batlocker.db');
+      }
+    } else {
+      path = join(await getDatabasesPath(), 'batlocker.db');
+    }
     return await openDatabase(
       path,
       version: 4,
